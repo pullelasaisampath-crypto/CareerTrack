@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CareerTrack | Applications</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/applications.css"></head>
+<body data-page="applications">
+<div class="app-shell">
+  <aside class="sidebar"><a class="brand" href="index.html"><span class="brand-mark">C</span><span>CareerTrack</span></a><p class="nav-caption">WORKSPACE</p><nav class="nav-links"><a class="nav-link" href="index.html"><span>▦</span> Dashboard</a><a class="nav-link active" href="applications.html"><span>▤</span> Applications</a><a class="nav-link" href="add-application.html"><span>＋</span> Add application</a></nav><div class="sidebar-bottom"><div class="help-card"><strong>Stay on track</strong><p>Keep every opportunity organised in one place.</p></div><a class="nav-link" href="login.html" id="logoutLink"><span>↪</span> Log out</a></div></aside>
+  <main class="main-content">
+    <header class="topbar"><div><p class="eyebrow">YOUR OPPORTUNITIES</p><h1>Applications</h1></div><div class="profile"><div class="avatar" id="userAvatar">S</div><div><strong id="userName">Student</strong><small>Student account</small></div></div></header>
+    <section class="welcome-row"><div><h2>All applications<span class="accent">.</span></h2><p>Manage and review every opportunity you have applied for.</p></div><a class="button button-primary" href="add-application.html">＋ Add application</a></section>
+    <section class="panel applications-panel">
+      <div class="toolbar"><div class="search-box"><span>⌕</span><input type="search" id="searchInput" placeholder="Search company or role..."></div><select id="statusFilter" aria-label="Filter by status"><option value="All">All statuses</option><option>Applied</option><option>Assessment</option><option>Interview</option><option>Selected</option><option>Rejected</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>COMPANY / ROLE</th><th>LOCATION</th><th>DATE APPLIED</th><th>DEADLINE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="applicationsTable"></tbody></table></div>
+      <div class="empty-state hidden" id="applicationsEmpty"><div class="empty-icon">▤</div><strong>No matching applications</strong><p>Try changing your search or add a new application.</p><a class="button button-primary" href="add-application.html">Add application</a></div>
+      <div class="table-foot"><span id="resultCount">0 applications</span><span>Synced to your CareerTrack account</span></div>
+    </section>
+    <footer class="footer-note">CareerTrack · Organise your next opportunity.</footer>
+  </main>
+</div>
+<script src="js/api.js"></script><script src="js/main.js"></script><script src="js/applications.js"></script>
+</body></html>

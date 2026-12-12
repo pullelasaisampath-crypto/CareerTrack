@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CareerTrack | Add application</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/forms.css">
+</head>
+
+<body data-page="form">
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <a class="brand" href="index.html">
+            <span class="brand-mark">C</span>
+            <span>CareerTrack</span>
+        </a>
+
+        <p class="nav-caption">WORKSPACE</p>
+
+        <nav class="nav-links">
+
+            <a class="nav-link" href="index.html">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a class="nav-link" href="applications.html">
+                <span>▤</span> Applications
+            </a>
+
+            <a class="nav-link active" href="add-application.html">
+                <span>＋</span> Add application
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <strong>Stay on track</strong>
+                <p>Keep every opportunity organised in one place.</p>
+            </div>
+
+            <a class="nav-link" href="login.html" id="logoutLink">
+                <span>↪</span> Log out
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <p class="eyebrow">YOUR OPPORTUNITIES</p>
+                <h1 id="formPageTitle">Add application</h1>
+            </div>
+
+            <div class="profile">
+
+                <div class="avatar" id="userAvatar">S</div>
+
+                <div>
+                    <strong id="userName">Student</strong>
+                    <small>Student account</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <section class="welcome-row">
+
+            <div>
+                <h2>Track a new opportunity<span class="accent">.</span></h2>
+                <p>Save the important details so nothing slips through the cracks.</p>
+            </div>
+
+            <a class="text-link" href="applications.html">
+                ← Back to applications
+            </a>
+
+        </section>
+
+
+        <form id="applicationForm" class="panel form-panel">
+
+            <div class="form-section-title">
+
+                <span class="section-number">01</span>
+
+                <div>
+                    <h3>Opportunity details</h3>
+                    <p>Tell us about the company and role.</p>
+                </div>
+
+            </div>
+
+
+            <div class="form-grid">
+
+
+                <!-- COMPANY NAME WITH AUTOCOMPLETE -->
+
+                <label>
+                    Company name <span>*</span>
+
+                    <input
+                        name="company"
+                        id="company"
+                        type="text"
+                        list="companySuggestions"
+                        required
+                        maxlength="80"
+                        placeholder="Start typing a company name..."
+                    >
+
+                    <datalist id="companySuggestions">
+
+                        <option value="Google"></option>
+                        <option value="Amazon"></option>
+                        <option value="Microsoft"></option>
+                        <option value="Apple"></option>
+                        <option value="Meta"></option>
+                        <option value="Netflix"></option>
+                        <option value="Adobe"></option>
+                        <option value="Oracle"></option>
+                        <option value="IBM"></option>
+                        <option value="Intel"></option>
+                        <option value="NVIDIA"></option>
+                        <option value="Salesforce"></option>
+                        <option value="Goldman Sachs"></option>
+                        <option value="JPMorgan Chase"></option>
+                        <option value="Accenture"></option>
+                        <option value="Deloitte"></option>
+                        <option value="Infosys"></option>
+                        <option value="TCS"></option>
+                        <option value="Wipro"></option>
+                        <option value="HCLTech"></option>
+                        <option value="Cognizant"></option>
+                        <option value="Capgemini"></option>
+                        <option value="Flipkart"></option>
+                        <option value="Swiggy"></option>
+                        <option value="Zomato"></option>
+                        <option value="Paytm"></option>
+                        <option value="Zoho"></option>
+
+                    </datalist>
+
+                </label>
+
+
+                <!-- JOB ROLE WITH AUTOCOMPLETE -->
+
+                <label>
+                    Job role <span>*</span>
+
+                    <input
+                        name="role"
+                        id="role"
+                        type="text"
+                        list="roleSuggestions"
+                        required
+                        maxlength="100"
+                        placeholder="Start typing a job role..."
+                    >
+
+                    <datalist id="roleSuggestions">
+
+                        <option value="Java Developer Intern"></option>
+                        <option value="Python Developer Intern"></option>
+                        <option value="Frontend Developer Intern"></option>
+                        <option value="Backend Developer Intern"></option>
+                        <option value="Full Stack Developer Intern"></option>
+                        <option value="Software Engineer Intern"></option>
+                        <option value="Web Developer Intern"></option>
+                        <option value="Data Analyst Intern"></option>
+                        <option value="Data Scientist Intern"></option>
+                        <option value="AI/ML Intern"></option>
+                        <option value="Cloud Engineer Intern"></option>
+                        <option value="DevOps Engineer Intern"></option>
+                        <option value="Cybersecurity Intern"></option>
+                        <option value="Android Developer Intern"></option>
+                        <option value="Database Developer Intern"></option>
+                        <option value="UI/UX Designer Intern"></option>
+                        <option value="QA Engineer Intern"></option>
+                        <option value="Product Management Intern"></option>
+
+                    </datalist>
+
+                </label>
+
+
+                <!-- LOCATION -->
+
+             <label>
+    Location
+    <input
+        name="location"
+        id="location"
+        list="locationSuggestions"
+        placeholder="e.g. Hyderabad / Remote"
+        autocomplete="off"
+    >
+
+    <datalist id="locationSuggestions">
+        <option value="Hyderabad, India">
+        <option value="Bangalore, India">
+        <option value="Chennai, India">
+        <option value="Mumbai, India">
+        <option value="Pune, India">
+        <option value="Delhi, India">
+        <option value="Noida, India">
+        <option value="Gurgaon, India">
+        <option value="Kolkata, India">
+        <option value="Visakhapatnam, India">
+        <option value="Vijayawada, India">
+        <option value="Amaravati, India">
+        <option value="Bhimavaram, India">
+        <option value="Remote">
+        <option value="Work From Home">
+        <option value="Hybrid">
+    </datalist>
+</label>
+
+
+                <!-- STIPEND -->
+
+                <label>
+                    Stipend (₹ per month)
+
+                    <input
+                        name="stipend"
+                        id="stipend"
+                        type="number"
+                        min="0"
+                        placeholder="e.g. 25000"
+                    >
+
+                </label>
+
+
+                <!-- APPLICATION DATE -->
+
+                <label>
+                    Application date <span>*</span>
+
+                    <input
+                        name="appliedDate"
+                        id="appliedDate"
+                        type="date"
+                        required
+                    >
+
+                </label>
+
+
+                <!-- APPLICATION DEADLINE -->
+
+                <label>
+                    Application deadline
+
+                    <input
+                        name="deadline"
+                        id="deadline"
+                        type="date"
+                    >
+
+                </label>
+
+
+                <!-- STATUS -->
+
+                <label>
+                    Status
+
+                    <select name="status" id="status">
+
+                        <option>Applied</option>
+                        <option>Interview</option>
+                        <option>Selected</option>
+                        <option>Rejected</option>
+
+                    </select>
+
+                </label>
+
+
+                <!-- JOB POSTING URL -->
+
+                <label class="full-width">
+                    Job posting URL
+
+                    <input
+                        name="jobLink"
+                        id="jobLink"
+                        type="url"
+                        placeholder="https://company.com/careers/..."
+                    >
+
+                </label>
+
+
+                <!-- NOTES -->
+
+                <label class="full-width">
+                    Notes
+
+                    <textarea
+                        name="notes"
+                        id="notes"
+                        rows="4"
+                        placeholder="Add recruiter details, preparation notes, or anything you want to remember..."
+                    ></textarea>
+
+                </label>
+
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <a class="button button-secondary" href="applications.html">
+                    Cancel
+                </a>
+
+                <button
+                    class="button button-primary"
+                    type="submit"
+                    id="saveButton"
+                >
+                    Save application
+                </button>
+
+            </div>
+
+
+            <p class="form-message" id="formMessage" role="status"></p>
+
+        </form>
+
+
+        <footer class="footer-note">
+            CareerTrack · Organise your next opportunity.
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/form.js"></script>
+
+</body>
+</html>
