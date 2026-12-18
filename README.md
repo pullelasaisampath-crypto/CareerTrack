@@ -1,43 +1,44 @@
 # CareerTrack – Student Opportunity & Internship Tracker
 
-CareerTrack is a full-stack web application designed to help students organize, manage, and track their internship and job applications in one place.
+CareerTrack is a full-stack web application that helps students organize, manage, and track their internship and job applications in one place.
 
-Students can maintain application records, monitor recruitment progress, manage deadlines, and view their application activity through a centralized dashboard.
+Students can maintain application records, monitor recruitment progress, manage deadlines, and analyze their application activity through a centralized dashboard.
 
 ## Features
 
-### User Authentication
+### 1. User Authentication
 - User registration and login.
 - Token-based authentication using Django REST Framework.
-- User-specific application management.
 - Protected API endpoints.
+- User-specific application management.
 
-### Application Management
-- Add new internship and job applications.
+### 2. Application Management
+- Add internship and job applications.
 - View saved applications.
 - Update application details.
 - Delete applications.
 - Store company name, job role, location, stipend, application date, deadline, job link, and notes.
 
-### Application Status Tracking
+### 3. Application Status Tracking
 
-Track applications through the following stages:
+Track applications through five stages:
 - Applied
 - Assessment
 - Interview
 - Selected
 - Rejected
 
-### Dashboard
-- View application statistics.
+### 4. Dashboard and Analytics
+- View total application statistics.
 - Monitor application progress.
-- Track recent applications.
-- View application statuses.
+- View application status distribution.
+- Visualize monthly application activity.
+- Track recent applications and upcoming deadlines.
 
-### Search and Filtering
-- Search applications.
+### 5. Search and Filtering
+- Search saved applications.
 - Filter applications by status.
-- Organize and review saved opportunities.
+- Review and organize opportunities.
 
 ## Technology Stack
 
@@ -49,12 +50,12 @@ Track applications through the following stages:
 | Authentication | DRF Token Authentication |
 | Database | MySQL 8.0 |
 | Database Connector | mysqlclient |
-| Development Tools | Visual Studio Code |
 | Version Control | Git and GitHub |
+| Development Environment | Visual Studio Code |
 
 ## Project Architecture
 
-CareerTrack follows a frontend-backend architecture.
+CareerTrack follows a frontend-backend architecture. The frontend communicates with the Django REST API, which handles authentication, application management, and database operations.
 
 ```text
 CareerTrack/
@@ -72,26 +73,14 @@ CareerTrack/
 │   │   ├── serializers.py
 │   │   ├── views.py
 │   │   ├── urls.py
+│   │   ├── tests.py
 │   │   └── admin.py
 │   │
 │   └── manage.py
 │
 ├── frontend/
 │   ├── css/
-│   │   ├── style.css
-│   │   ├── dashboard.css
-│   │   ├── forms.css
-│   │   └── applications.css
-│   │
 │   ├── js/
-│   │   ├── api.js
-│   │   ├── auth.js
-│   │   ├── dashboard.js
-│   │   ├── applications.js
-│   │   ├── details.js
-│   │   ├── form.js
-│   │   └── main.js
-│   │
 │   ├── index.html
 │   ├── login.html
 │   ├── register.html
@@ -103,17 +92,16 @@ CareerTrack/
 └── README.md
 ```
 
-## Database Configuration
+## Database Design
 
 CareerTrack uses MySQL as its relational database management system.
 
-**Database name:** `careertrack_db`
+- **Database name:** `careertrack_db`
+- **Database engine:** MySQL
+- **ORM:** Django ORM
 
-**Database engine:** MySQL
+The application model stores:
 
-Django ORM is used to interact with the database.
-
-The main application model stores:
 - Company
 - Role
 - Location
@@ -125,28 +113,37 @@ The main application model stores:
 - Notes
 - Application owner
 
-Each application can be associated with a registered user.
+Each application is associated with its registered owner. Users can access and manage only their own application records.
 
-## API and Authentication
+## REST API Endpoints
 
-The backend exposes REST API endpoints using Django REST Framework.
+The backend exposes REST API endpoints through Django REST Framework.
 
-The application uses token-based authentication to identify authenticated users.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/register/` | Register a new user |
+| POST | `/api/login/` | Authenticate a user |
+| POST | `/api/logout/` | Log out |
+| GET | `/api/applications/` | Retrieve applications |
+| POST | `/api/applications/` | Create an application |
+| GET | `/api/applications/<id>/` | Retrieve an application |
+| PUT | `/api/applications/<id>/` | Update an application |
+| DELETE | `/api/applications/<id>/` | Delete an application |
 
-The frontend communicates with the backend through HTTP requests.
-
-The API handles application creation, retrieval, updating, and deletion.
+**Authentication:** Protected application endpoints use token-based authentication. The frontend sends the authentication token with API requests.
 
 ## Installation and Setup
 
 ### Prerequisites
 
-Install the following:
+Install:
 - Python
 - MySQL Server 8.0
-- MySQL Workbench (optional)
 - Visual Studio Code
 - Git
+- Live Server extension for VS Code
+
+MySQL Workbench is optional.
 
 ### 1. Clone the repository
 
@@ -155,20 +152,24 @@ git clone https://github.com/pullelasaisampath-crypto/CareerTrack.git
 cd CareerTrack
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
-Windows PowerShell:
+Open PowerShell in the project root:
 
 ```powershell
 python -m venv venv
+```
+
+Activate it:
+
+```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
 ### 3. Install dependencies
 
-```bash
-pip install "Django>=5.2,<5.3"
-pip install djangorestframework django-cors-headers mysqlclient
+```powershell
+python -m pip install "Django>=5.2,<5.3" djangorestframework django-cors-headers mysqlclient
 ```
 
 ### 4. Create the MySQL database
@@ -181,65 +182,53 @@ CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 ```
 
-Create a dedicated MySQL user and grant it access to the database.
+Create a dedicated database user:
+
+```sql
+CREATE USER 'careertrack_user'@'localhost'
+IDENTIFIED BY 'YOUR_OWN_STRONG_PASSWORD';
+
+GRANT ALL PRIVILEGES ON careertrack_db.*
+TO 'careertrack_user'@'localhost';
+```
+
+Use your own password instead of the placeholder.
 
 ### 5. Configure environment variables
 
-Configure the following environment variables for your local development environment:
+In the same PowerShell terminal, set:
 
-```text
-CAREERTRACK_DB_PASSWORD=your_mysql_password
-DJANGO_SECRET_KEY=your_secret_key
-DJANGO_DEBUG=True
+```powershell
+$env:CAREERTRACK_DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
+$env:DJANGO_SECRET_KEY = "YOUR_SECRET_KEY"
+$env:DJANGO_DEBUG = "True"
 ```
 
-Configure the database connection in:
+These variables are read by `backend/config/settings.py`.
 
-```text
-backend/config/settings.py
-```
-
-The database configuration should use the MySQL backend:
-
-```python
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'careertrack_db',
-        'USER': 'careertrack_user',
-        'PASSWORD': os.environ.get('CAREERTRACK_DB_PASSWORD'),
-        'HOST': '127.0.0.1',
-        'PORT': '3306',
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-        },
-    }
-}
-```
-
-Never commit real passwords or secret keys to GitHub.
+Do not commit real passwords or secret keys to GitHub.
 
 ### 6. Run database migrations
 
 Navigate to the backend directory:
 
-```bash
+```powershell
 cd backend
 ```
 
 Run:
 
-```bash
+```powershell
 python manage.py migrate
 ```
 
-### 7. Start the Django development server
+### 7. Start the Django backend
 
-```bash
+```powershell
 python manage.py runserver
 ```
 
-Backend:
+Backend address:
 
 ```text
 http://127.0.0.1:8000/
@@ -247,43 +236,51 @@ http://127.0.0.1:8000/
 
 ### 8. Start the frontend
 
-Open the `frontend` directory in Visual Studio Code.
+Open the project in Visual Studio Code.
 
-Use the Live Server extension to launch:
+Open the `frontend` directory and launch `index.html` using the Live Server extension.
+
+Frontend address:
 
 ```text
 http://127.0.0.1:5500/
 ```
 
-The frontend communicates with the Django backend through the REST API.
+Keep the Django backend running while using the frontend.
 
 ## Testing
 
-Run Django's built-in system check:
+CareerTrack includes automated API tests using Django's `APITestCase`.
 
-```bash
+Run Django's system check:
+
+```powershell
 python manage.py check
 ```
 
-Run the automated test suite:
+Run the automated tests:
 
-```bash
-python manage.py test
+```powershell
+python manage.py test applications
 ```
 
-The test suite should cover:
-- User registration and authentication.
-- Application CRUD operations.
-- API authorization.
-- User-specific data access.
-- Invalid input validation.
+The existing test suite contains 11 tests covering:
 
-Manual testing should also verify that different users cannot access or modify each other's application records.
+- User registration.
+- User login.
+- Blocking unauthenticated API access.
+- Application creation.
+- Viewing user-specific applications.
+- Retrieving an individual application.
+- Updating an application.
+- Deleting an application.
+- Preventing access to another user's application.
+- Preventing unauthorized updates.
+- Preventing unauthorized deletion.
 
 ## Future Improvements
 
-Planned enhancements include:
-- Advanced application analytics and visualizations.
+Potential enhancements include:
 - Automated deadline and follow-up reminders.
 - CSV import and export.
 - Interview round and interview notes management.
@@ -291,12 +288,15 @@ Planned enhancements include:
 
 ## Learning Outcomes
 
-This project provides practical experience with:
+This project provided practical experience with:
+
 - Full-stack web application development.
 - REST API design and integration.
 - Relational database management using MySQL.
 - Django models, serializers, views, and authentication.
 - Frontend and backend communication.
+- Token-based authentication and authorization.
+- Automated API testing.
 - Git and GitHub version control.
 
 ## Author
@@ -305,7 +305,9 @@ This project provides practical experience with:
 
 B.Tech – Computer Science and Engineering
 
-GitHub: https://github.com/pullelasaisampath-crypto
+GitHub: [pullelasaisampath-crypto](https://github.com/pullelasaisampath-crypto)
+
+**Repository:** [CareerTrack](https://github.com/pullelasaisampath-crypto/CareerTrack)
 
 ## License
 

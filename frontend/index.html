@@ -1,57 +1,270 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CareerTrack | Dashboard</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerTrack | Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
 </head>
+
 <body data-page="dashboard">
-  <div class="app-shell">
+
+<div class="app-shell">
+
     <aside class="sidebar">
-      <a class="brand" href="index.html"><span class="brand-mark">C</span><span>CareerTrack</span></a>
-      <p class="nav-caption">WORKSPACE</p>
-      <nav class="nav-links">
-        <a class="nav-link active" href="index.html"><span>▦</span> Dashboard</a>
-        <a class="nav-link" href="applications.html"><span>▤</span> Applications</a>
-        <a class="nav-link" href="add-application.html"><span>＋</span> Add application</a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="help-card"><strong>Stay on track</strong><p>Keep every opportunity organised in one place.</p></div>
-        <a class="nav-link" href="login.html" id="logoutLink"><span>↪</span> Log out</a>
-      </div>
+        <a class="brand" href="index.html">
+            <span class="brand-mark">C</span>
+            <span>CareerTrack</span>
+        </a>
+
+        <p class="nav-caption">WORKSPACE</p>
+
+        <nav class="nav-links">
+            <a class="nav-link active" href="index.html">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a class="nav-link" href="applications.html">
+                <span>▤</span> Applications
+            </a>
+
+            <a class="nav-link" href="add-application.html">
+                <span>＋</span> Add application
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <strong>Stay on track</strong>
+                <p>Keep every opportunity organised in one place.</p>
+            </div>
+
+            <a class="nav-link" href="login.html" id="logoutLink">
+                <span>↪</span> Log out
+            </a>
+        </div>
     </aside>
+
     <main class="main-content">
-      <header class="topbar">
-        <div><p class="eyebrow">OVERVIEW</p><h1>Dashboard</h1></div>
-        <div class="profile"><div class="avatar" id="userAvatar">S</div><div><strong id="userName">Student</strong><small>Student account</small></div></div>
-      </header>
-      <section class="welcome-row">
-        <div><h2>Good to see you<span class="accent">.</span></h2><p>Here is what's happening with your opportunities.</p></div>
-        <a class="button button-primary" href="add-application.html">＋ Add application</a>
-      </section>
-      <section class="stats-grid">
-        <article class="stat-card"><div class="stat-top"><span>Total applications</span><span class="stat-icon blue">▤</span></div><strong id="totalCount">0</strong><small>All tracked opportunities</small></article>
-        <article class="stat-card"><div class="stat-top"><span>Interviews</span><span class="stat-icon purple">◎</span></div><strong id="interviewCount">0</strong><small>Moving to the next stage</small></article>
-        <article class="stat-card"><div class="stat-top"><span>Selected</span><span class="stat-icon green">✓</span></div><strong id="selectedCount">0</strong><small>Offers and selections</small></article>
-        <article class="stat-card"><div class="stat-top"><span>Rejected</span><span class="stat-icon red">×</span></div><strong id="rejectedCount">0</strong><small>Closed applications</small></article>
-      </section>
-      <section class="content-grid">
-        <article class="panel recent-panel">
-          <div class="panel-heading"><div><h3>Recent applications</h3><p>Your latest tracked opportunities</p></div><a href="applications.html" class="text-link">View all →</a></div>
-          <div class="table-wrap"><table><thead><tr><th>COMPANY / ROLE</th><th>DATE APPLIED</th><th>STATUS</th></tr></thead><tbody id="recentApplications"></tbody></table></div>
-          <div class="empty-state hidden" id="recentEmpty"><div class="empty-icon">▤</div><strong>No applications yet</strong><p>Add your first opportunity to start tracking.</p><a class="button button-primary" href="add-application.html">Add application</a></div>
-        </article>
-        <article class="panel deadlines-panel">
-          <div class="panel-heading"><div><h3>Upcoming deadlines</h3><p>Keep an eye on important dates</p></div></div>
-          <div id="deadlineList" class="deadline-list"></div>
-          <div class="empty-state compact hidden" id="deadlineEmpty"><div class="empty-icon">◷</div><strong>No upcoming deadlines</strong><p>Deadlines you add will appear here.</p></div>
-        </article>
-      </section>
-      <footer class="footer-note">CareerTrack · Organise your next opportunity.</footer>
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h1>Dashboard</h1>
+            </div>
+
+            <div class="profile">
+                <div class="avatar" id="userAvatar">S</div>
+                <div>
+                    <strong id="userName">Student</strong>
+                    <small>Student account</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-row">
+            <div>
+                <h2>Good to see you<span class="accent">.</span></h2>
+                <p>Track your progress and stay ahead of your opportunities.</p>
+            </div>
+
+            <a class="button button-primary" href="add-application.html">
+                ＋ Add application
+            </a>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Total applications</span>
+                    <span class="stat-icon blue">▤</span>
+                </div>
+                <strong id="totalCount">0</strong>
+                <small>All tracked opportunities</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Interviews</span>
+                    <span class="stat-icon purple">◎</span>
+                </div>
+                <strong id="interviewCount">0</strong>
+                <small>Reached interview stage</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Selected</span>
+                    <span class="stat-icon green">✓</span>
+                </div>
+                <strong id="selectedCount">0</strong>
+                <small>Offers and selections</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Rejected</span>
+                    <span class="stat-icon red">×</span>
+                </div>
+                <strong id="rejectedCount">0</strong>
+                <small>Closed applications</small>
+            </article>
+
+        </section>
+
+        <!-- Analytics -->
+        <section class="analytics-grid">
+
+            <article class="panel analytics-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Application status</h3>
+                        <p>Distribution across your application stages</p>
+                    </div>
+                    <span class="chart-label">OVERVIEW</span>
+                </div>
+
+                <div class="status-chart-layout">
+
+                    <div class="donut-chart" id="statusDonut"
+                         role="img" aria-label="Application status distribution">
+                        <div class="donut-center">
+                            <strong id="donutTotal">0</strong>
+                            <small>Applications</small>
+                        </div>
+                    </div>
+
+                    <div class="chart-legend" id="statusLegend">
+                        <p class="chart-empty">No application data yet.</p>
+                    </div>
+
+                </div>
+            </article>
+
+            <article class="panel analytics-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Monthly activity</h3>
+                        <p>Applications submitted over the last six months</p>
+                    </div>
+                    <span class="chart-label">LAST 6 MONTHS</span>
+                </div>
+
+                <div class="monthly-summary">
+                    <div>
+                        <strong id="monthlyTotal">0</strong>
+                        <small>Applications in this period</small>
+                    </div>
+                </div>
+
+                <div class="bar-chart" id="monthlyChart"
+                     role="img" aria-label="Monthly application activity">
+                    <p class="chart-empty">No application data yet.</p>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- Performance -->
+        <section class="insight-grid">
+
+            <article class="panel insight-card">
+                <div class="insight-icon green">↗</div>
+                <div>
+                    <small>Selection rate</small>
+                    <strong id="selectionRate">0%</strong>
+                    <p>Selected applications divided by total applications</p>
+                </div>
+            </article>
+
+            <article class="panel insight-card">
+                <div class="insight-icon blue">◷</div>
+                <div>
+                    <small>Active applications</small>
+                    <strong id="activeCount">0</strong>
+                    <p>Applications not yet selected or rejected</p>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- Recent applications and deadlines -->
+        <section class="content-grid">
+
+            <article class="panel recent-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent applications</h3>
+                        <p>Your latest tracked opportunities</p>
+                    </div>
+
+                    <a href="applications.html" class="text-link">
+                        View all →
+                    </a>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>COMPANY / ROLE</th>
+                                <th>DATE APPLIED</th>
+                                <th>STATUS</th>
+                                <th>NOTES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentApplications"></tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state hidden" id="recentEmpty">
+                    <div class="empty-icon">▤</div>
+                    <strong>No applications yet</strong>
+                    <p>Add your first opportunity to start tracking.</p>
+                    <a class="button button-primary" href="add-application.html">
+                        Add application
+                    </a>
+                </div>
+
+            </article>
+
+            <article class="panel deadlines-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Upcoming deadlines</h3>
+                        <p>Keep an eye on important dates</p>
+                    </div>
+                </div>
+
+                <div id="deadlineList" class="deadline-list"></div>
+
+                <div class="empty-state compact hidden" id="deadlineEmpty">
+                    <div class="empty-icon">◷</div>
+                    <strong>No upcoming deadlines</strong>
+                    <p>Deadlines you add will appear here.</p>
+                </div>
+
+            </article>
+
+        </section>
+
+        <footer class="footer-note">
+            CareerTrack · Organise your next opportunity.
+        </footer>
+
     </main>
-  </div>
-  <script src="js/api.js"></script><script src="js/main.js"></script><script src="js/dashboard.js"></script>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/dashboard.js"></script>
+
 </body>
 </html>
