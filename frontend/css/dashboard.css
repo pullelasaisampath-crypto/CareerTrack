@@ -72,6 +72,56 @@
 }
 
 /* =========================
+   TOPBAR AND PROFILE
+========================= */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.topbar-heading {
+    min-width: 0;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.profile-info strong {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.profile-info small {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* =========================
    ANALYTICS LAYOUT
 ========================= */
 
@@ -414,6 +464,158 @@
 }
 
 /* =========================
+   NOTIFICATION BELL
+========================= */
+
+.notification-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    z-index: 100;
+}
+
+.notification-bell {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    background: #fff;
+    color: #596579;
+    cursor: pointer;
+    transition: background 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.notification-bell:hover {
+    background: #f1f4ff;
+    color: #4169e8;
+    border-color: #d7e0ff;
+    transform: translateY(-2px);
+}
+
+.notification-bell:focus-visible {
+    outline: 3px solid rgba(65, 105, 232, 0.25);
+    outline-offset: 2px;
+}
+
+.notification-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    border-radius: 20px;
+    background: #e5484d;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.notification-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 340px;
+    max-width: calc(100vw - 30px);
+    max-height: 420px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #e5eaf1;
+    border-radius: 13px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.13);
+}
+
+.notification-panel.show {
+    display: block;
+    animation: notificationAppear 0.18s ease;
+}
+
+@keyframes notificationAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.notification-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #172033;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.notification-subheading {
+    font-size: 11px;
+    font-weight: 400;
+    color: #929bad;
+}
+
+.notification-item {
+    display: block;
+    padding: 13px 16px;
+    text-decoration: none;
+    color: #172033;
+    border-bottom: 1px solid #f0f2f6;
+    transition: background 0.2s ease;
+}
+
+.notification-item:last-child {
+    border-bottom: 0;
+}
+
+.notification-item:hover {
+    background: #f7f9fc;
+}
+
+.notification-company {
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.notification-role {
+    font-size: 12px;
+    color: #7b8497;
+    margin-top: 3px;
+}
+
+.notification-deadline {
+    font-size: 11px;
+    font-weight: 600;
+    color: #d97706;
+    margin-top: 6px;
+}
+
+.notification-deadline.overdue {
+    color: #dc2626;
+}
+
+.notification-empty {
+    padding: 22px 16px;
+    text-align: center;
+    color: #7b8497;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* =========================
    RESPONSIVE
 ========================= */
 
@@ -498,5 +700,14 @@
     .chart-label {
         font-size: 8px;
         padding: 6px;
+    }
+
+    .notification-bell {
+        width: 36px;
+        height: 36px;
+    }
+
+    .notification-panel {
+        right: -5px;
     }
 }

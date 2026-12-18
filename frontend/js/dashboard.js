@@ -1,324 +1,423 @@
 
-document.addEventListener("DOMContentLoaded", loadDashboard);
+document.addEventListener("DOMContentLoaded", async function () {
 
-const DASHBOARD_STATUSES = [
-    { name: "Applied", color: "#5478e8" },
-    { name: "Assessment", color: "#e6a83e" },
-    { name: "Interview", color: "#9467d5" },
-    { name: "Selected", color: "#25a475" },
-    { name: "Rejected", color: "#d65d68" }
-];
+    const applications = await loadApplications();
 
-async function loadDashboard() {
-    const recentBody = document.getElementById("recentApplications");
-    const recentEmpty = document.getElementById("recentEmpty");
-    const deadlineList = document.getElementById("deadlineList");
-    const deadlineEmpty = document.getElementById("deadlineEmpty");
+    if (!applications) return;
 
-    try {
-        const applications = await apiRequest("/applications/");
+    updateStatistics(applications);
+    renderStatusChart(applications);
+    renderMonthlyChart(applications);
+    renderInsights(applications);
+    renderRecentApplications(applications);
+    renderUpcomingDeadlines(applications);
+    loadDeadlineNotifications(applications);
 
-        if (!Array.isArray(applications)) {
-            throw new Error("The application data format is incorrect.");
+    /* LOAD APPLICATIONS */
+
+    async function loadApplications() {
+        try {
+            const data = await apiRequest("/applications/");
+
+            if (!Array.isArray(data)) {
+                throw new Error("Unexpected API response.");
+            }
+
+            return data;
+        } catch (error) {
+            console.error("Dashboard loading error:", error);
+            return null;
         }
-
-        updateStatistics(applications);
-        renderStatusChart(applications);
-        renderMonthlyChart(applications);
-        renderRecentApplications(applications, recentBody, recentEmpty);
-        renderUpcomingDeadlines(applications, deadlineList, deadlineEmpty);
-
-    } catch (error) {
-        console.error("Dashboard error:", error);
-
-        recentBody.innerHTML = "";
-        deadlineList.innerHTML = "";
-
-        recentEmpty.classList.remove("hidden");
-        recentEmpty.querySelector("strong").textContent =
-            "Unable to load applications";
-        recentEmpty.querySelector("p").textContent = error.message;
-
-        deadlineEmpty.classList.remove("hidden");
-        deadlineEmpty.querySelector("strong").textContent =
-            "Deadlines unavailable";
-        deadlineEmpty.querySelector("p").textContent =
-            "Check your connection and try again.";
-
-        document.getElementById("statusLegend").innerHTML =
-            '<p class="chart-empty">Analytics unavailable.</p>';
-
-        document.getElementById("monthlyChart").innerHTML =
-            '<p class="chart-empty">Analytics unavailable.</p>';
-    }
-}
-
-/* =========================
-   STATISTICS
-========================= */
-
-function getStatusCount(applications, status) {
-    return applications.filter(
-        item => String(item.status || "").toLowerCase() === status.toLowerCase()
-    ).length;
-}
-
-function updateStatistics(applications) {
-    const total = applications.length;
-    const interviews = getStatusCount(applications, "Interview");
-    const selected = getStatusCount(applications, "Selected");
-    const rejected = getStatusCount(applications, "Rejected");
-
-    const active = total - selected - rejected;
-    const selectionRate = total > 0
-        ? ((selected / total) * 100).toFixed(1)
-        : "0";
-
-    document.getElementById("totalCount").textContent = total;
-    document.getElementById("interviewCount").textContent = interviews;
-    document.getElementById("selectedCount").textContent = selected;
-    document.getElementById("rejectedCount").textContent = rejected;
-
-    document.getElementById("selectionRate").textContent =
-        `${selectionRate}%`;
-
-    document.getElementById("activeCount").textContent =
-        Math.max(0, active);
-}
-
-/* =========================
-   APPLICATION STATUS CHART
-========================= */
-
-function renderStatusChart(applications) {
-    const donut = document.getElementById("statusDonut");
-    const legend = document.getElementById("statusLegend");
-    const totalElement = document.getElementById("donutTotal");
-
-    const total = applications.length;
-
-    totalElement.textContent = total;
-
-    if (total === 0) {
-        donut.style.background = "#edf0f5";
-        legend.innerHTML =
-            '<p class="chart-empty">Add applications to see your status distribution.</p>';
-        return;
     }
 
-    let currentPercentage = 0;
-    const segments = [];
+    /* DASHBOARD STATISTICS */
 
-    DASHBOARD_STATUSES.forEach(status => {
-        const count = getStatusCount(applications, status.name);
+    function updateStatistics(apps) {
+        document.getElementById("totalCount").textContent = apps.length;
 
-        if (count === 0) return;
+        document.getElementById("interviewCount").textContent =
+            apps.filter(app => app.status === "Interview").length;
 
-        const percentage = (count / total) * 100;
-        const endPercentage = currentPercentage + percentage;
+        document.getElementById("selectedCount").textContent =
+            apps.filter(app => app.status === "Selected").length;
 
-        segments.push(
-            `${status.color} ${currentPercentage}% ${endPercentage}%`
+        document.getElementById("rejectedCount").textContent =
+            apps.filter(app => app.status === "Rejected").length;
+    }
+
+    /* PIE CHART */
+
+    function renderStatusChart(apps) {
+        const donut = document.getElementById("statusDonut");
+        const legend = document.getElementById("statusLegend");
+        const totalElement = document.getElementById("donutTotal");
+
+        const statuses = [
+            { name: "Applied", color: "#5276ed" },
+            { name: "Assessment", color: "#9b72df" },
+            { name: "Interview", color: "#e6a23c" },
+            { name: "Selected", color: "#22a477" },
+            { name: "Rejected", color: "#df626b" }
+        ];
+
+        const counts = statuses.map(status =>
+            apps.filter(app =>
+                String(app.status || "").toLowerCase() === status.name.toLowerCase()
+            ).length
         );
 
-        currentPercentage = endPercentage;
-    });
+        const total = apps.length;
+        totalElement.textContent = total;
 
-    donut.style.background =
-        `conic-gradient(${segments.join(", ")})`;
+        if (total === 0) {
+            donut.style.background = "#edf0f5";
+            legend.innerHTML = '<p class="chart-empty">No application data yet.</p>';
+            return;
+        }
 
-    legend.innerHTML = DASHBOARD_STATUSES.map(status => {
-        const count = getStatusCount(applications, status.name);
+        let currentAngle = 0;
 
-        return `
+        const segments = statuses.map((status, index) => {
+            const percentage = (counts[index] / total) * 100;
+            const start = currentAngle;
+            currentAngle += percentage;
+
+            return `${status.color} ${start}% ${currentAngle}%`;
+        });
+
+        donut.style.background =
+            `conic-gradient(${segments.join(", ")})`;
+
+        legend.innerHTML = statuses.map((status, index) => `
             <div class="legend-item">
-                <div class="legend-name">
+                <span class="legend-name">
                     <span class="legend-dot"
-                        style="background:${status.color}"></span>
-                    <span>${status.name}</span>
-                </div>
-                <span class="legend-value">${count}</span>
-            </div>
-        `;
-    }).join("");
-}
-
-/* =========================
-   MONTHLY APPLICATION CHART
-========================= */
-
-function getLastSixMonths() {
-    const today = new Date();
-
-    return Array.from({ length: 6 }, (_, index) => {
-        const date = new Date(
-            today.getFullYear(),
-            today.getMonth() - 5 + index,
-            1
-        );
-
-        return {
-            year: date.getFullYear(),
-            month: date.getMonth(),
-            label: date.toLocaleDateString("en-IN", {
-                month: "short"
-            }),
-            count: 0
-        };
-    });
-}
-
-function renderMonthlyChart(applications) {
-    const chart = document.getElementById("monthlyChart");
-    const totalElement = document.getElementById("monthlyTotal");
-
-    const months = getLastSixMonths();
-
-    applications.forEach(item => {
-        if (!item.application_date) return;
-
-        const date = new Date(item.application_date + "T00:00:00");
-
-        if (Number.isNaN(date.getTime())) return;
-
-        const monthData = months.find(month =>
-            month.year === date.getFullYear() &&
-            month.month === date.getMonth()
-        );
-
-        if (monthData) {
-            monthData.count++;
-        }
-    });
-
-    const monthlyTotal = months.reduce(
-        (sum, month) => sum + month.count, 0
-    );
-
-    totalElement.textContent = monthlyTotal;
-
-    const maximum = Math.max(
-        1,
-        ...months.map(month => month.count)
-    );
-
-    chart.innerHTML = months.map(month => {
-        const height = month.count === 0
-            ? 0
-            : Math.max(5, (month.count / maximum) * 100);
-
-        return `
-            <div class="bar-column"
-                 title="${month.label}: ${month.count} applications">
-
-                <span class="bar-value">${month.count}</span>
-
-                <div class="bar-track">
-                    <div class="bar-fill"
-                         style="height:${height}%"></div>
-                </div>
-
-                <span class="bar-month">${month.label}</span>
-            </div>
-        `;
-    }).join("");
-}
-
-/* =========================
-   RECENT APPLICATIONS
-========================= */
-
-function renderRecentApplications(applications, recentBody, recentEmpty) {
-    const recent = [...applications]
-        .sort((a, b) =>
-            String(b.application_date || "").localeCompare(
-                String(a.application_date || "")
-            )
-        )
-        .slice(0, 5);
-
-    if (recent.length === 0) {
-        recentBody.innerHTML = "";
-        recentEmpty.classList.remove("hidden");
-        return;
-    }
-
-    recentEmpty.classList.add("hidden");
-
-    recentBody.innerHTML = recent.map(item => `
-        <tr>
-            <td class="company-cell">
-                <strong>${escapeHTML(item.company)}</strong>
-                <small>${escapeHTML(item.role)}</small>
-            </td>
-
-            <td>${formatDate(item.application_date)}</td>
-
-            <td>
-                <span class="status ${statusClass(item.status)}">
-                    ${escapeHTML(item.status)}
+                          style="background:${status.color}"></span>
+                    ${status.name}
                 </span>
-            </td>
-
-            <td class="notes-cell">
-                ${item.notes
-                    ? `<span title="${escapeHTML(item.notes)}">${escapeHTML(item.notes)}</span>`
-                    : '<span class="no-notes">No notes added</span>'
-                }
-            </td>
-        </tr>
-    `).join("");
-}
-
-/* =========================
-   UPCOMING DEADLINES
-========================= */
-
-function renderUpcomingDeadlines(applications, deadlineList, deadlineEmpty) {
-    const today = new Date();
-
-    const todayString =
-        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-
-    const upcoming = applications
-        .filter(item => {
-            const status = String(item.status || "").toLowerCase();
-
-            return item.deadline &&
-                item.deadline >= todayString &&
-                status !== "selected" &&
-                status !== "rejected";
-        })
-        .sort((a, b) => a.deadline.localeCompare(b.deadline))
-        .slice(0, 4);
-
-    if (upcoming.length === 0) {
-        deadlineList.innerHTML = "";
-        deadlineEmpty.classList.remove("hidden");
-        return;
+                <span class="legend-value">${counts[index]}</span>
+            </div>
+        `).join("");
     }
 
-    deadlineEmpty.classList.add("hidden");
+    /* MONTHLY BAR GRAPH */
 
-    deadlineList.innerHTML = upcoming.map(item => {
-        const date = new Date(item.deadline + "T00:00:00");
+    function renderMonthlyChart(apps) {
+        const chart = document.getElementById("monthlyChart");
+        const totalElement = document.getElementById("monthlyTotal");
 
-        return `
-            <div class="deadline-item">
-                <div class="date-chip">
-                    <strong>${date.getDate()}</strong>
-                    <small>${date.toLocaleDateString("en-IN", {
-                        month: "short"
-                    })}</small>
+        const now = new Date();
+        const months = [];
+
+        for (let i = 5; i >= 0; i--) {
+            const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+
+            months.push({
+                year: date.getFullYear(),
+                month: date.getMonth(),
+                label: date.toLocaleDateString("en-IN", {
+                    month: "short"
+                }),
+                count: 0
+            });
+        }
+
+        apps.forEach(app => {
+            if (!app.application_date) return;
+
+            const parts = app.application_date.split("-").map(Number);
+
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return;
+
+            const year = parts[0];
+            const month = parts[1] - 1;
+
+            const found = months.find(item =>
+                item.year === year && item.month === month
+            );
+
+            if (found) found.count++;
+        });
+
+        const total = months.reduce((sum, month) => sum + month.count, 0);
+        totalElement.textContent = total;
+
+        const maxCount = Math.max(...months.map(month => month.count), 1);
+
+        chart.innerHTML = months.map(month => {
+            const height = month.count === 0
+                ? 0
+                : Math.max((month.count / maxCount) * 100, 4);
+
+            return `
+                <div class="bar-column">
+                    <span class="bar-value">${month.count}</span>
+                    <div class="bar-track">
+                        <div class="bar-fill"
+                             style="height:${height}%"></div>
+                    </div>
+                    <span class="bar-month">${month.label}</span>
                 </div>
+            `;
+        }).join("");
+    }
 
-                <div class="deadline-info">
-                    <strong>${escapeHTML(item.company)}</strong>
-                    <small>
-                        ${escapeHTML(item.role)} · ${formatDate(item.deadline)}
-                    </small>
+    /* PERFORMANCE INSIGHTS */
+
+    function renderInsights(apps) {
+        const selected = apps.filter(app => app.status === "Selected").length;
+        const rejected = apps.filter(app => app.status === "Rejected").length;
+        const active = apps.length - selected - rejected;
+
+        const rate = apps.length === 0
+            ? 0
+            : Math.round((selected / apps.length) * 100);
+
+        document.getElementById("selectionRate").textContent = rate + "%";
+        document.getElementById("activeCount").textContent = active;
+    }
+
+    /* RECENT APPLICATIONS */
+
+    function renderRecentApplications(apps) {
+        const tbody = document.getElementById("recentApplications");
+        const empty = document.getElementById("recentEmpty");
+
+        const recent = [...apps]
+            .sort((a, b) =>
+                new Date(b.application_date) - new Date(a.application_date)
+            )
+            .slice(0, 5);
+
+        if (recent.length === 0) {
+            tbody.innerHTML = "";
+            empty.classList.remove("hidden");
+            return;
+        }
+
+        empty.classList.add("hidden");
+
+        tbody.innerHTML = recent.map(app => `
+            <tr>
+                <td>
+                    <strong>${escapeHTML(app.company)}</strong>
+                    <small>${escapeHTML(app.role)}</small>
+                </td>
+                <td>${formatDate(app.application_date)}</td>
+                <td>
+                    <span class="status-badge ${statusClass(app.status)}">
+                        ${escapeHTML(app.status)}
+                    </span>
+                </td>
+                <td class="notes-cell">
+                    ${app.notes
+                        ? escapeHTML(app.notes)
+                        : '<span class="no-notes">No notes</span>'}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    /* DEADLINE DATE CALCULATION */
+
+    function getDaysRemaining(value) {
+        if (!value) return null;
+
+        const parts = value.split("-").map(Number);
+
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+
+        const deadline = new Date(parts[0], parts[1] - 1, parts[2]);
+        const today = new Date();
+
+        deadline.setHours(0, 0, 0, 0);
+        today.setHours(0, 0, 0, 0);
+
+        return Math.round((deadline - today) / 86400000);
+    }
+
+    /* UPCOMING DEADLINES */
+
+    function renderUpcomingDeadlines(apps) {
+        const list = document.getElementById("deadlineList");
+        const empty = document.getElementById("deadlineEmpty");
+
+        const upcoming = apps
+            .filter(app =>
+                app.deadline &&
+                app.status !== "Selected" &&
+                app.status !== "Rejected"
+            )
+            .map(app => ({
+                ...app,
+                days: getDaysRemaining(app.deadline)
+            }))
+            .filter(app => app.days !== null && app.days >= 0)
+            .sort((a, b) => a.days - b.days)
+            .slice(0, 5);
+
+        if (upcoming.length === 0) {
+            list.innerHTML = "";
+            empty.classList.remove("hidden");
+            return;
+        }
+
+        empty.classList.add("hidden");
+
+        list.innerHTML = upcoming.map(app => {
+            const parts = app.deadline.split("-");
+            const day = parts[2];
+
+            const month = new Date(
+                Number(parts[0]),
+                Number(parts[1]) - 1,
+                1
+            ).toLocaleDateString("en-IN", { month: "short" });
+
+            return `
+                <div class="deadline-item">
+                    <div class="date-chip">
+                        <strong>${day}</strong>
+                        <small>${month}</small>
+                    </div>
+                    <div class="deadline-info">
+                        <strong>${escapeHTML(app.company)}</strong>
+                        <small>
+                            ${escapeHTML(app.role)} ·
+                            ${app.days === 0
+                                ? "Due today"
+                                : app.days === 1
+                                    ? "Due tomorrow"
+                                    : `${app.days} days left`}
+                        </small>
+                    </div>
                 </div>
+            `;
+        }).join("");
+    }
+
+    /* NOTIFICATION BELL */
+
+    function loadDeadlineNotifications(apps) {
+        const topbar = document.querySelector(".topbar");
+        const actions = topbar?.querySelector(".topbar-actions");
+
+        if (!topbar || !actions) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "notification-wrapper";
+
+        wrapper.innerHTML = `
+            <button class="notification-bell"
+                    id="notificationBell"
+                    type="button"
+                    aria-label="Deadline notifications"
+                    aria-expanded="false"
+                    aria-controls="notificationPanel">
+
+                <svg viewBox="0 0 24 24"
+                     width="20"
+                     height="20"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                    <path d="M10 21h4"></path>
+                </svg>
+
+                <span class="notification-count"
+                      id="notificationCount"
+                      style="display:none">0</span>
+            </button>
+
+            <div class="notification-panel" id="notificationPanel">
+                <div class="notification-heading">
+                    <span>Deadline notifications</span>
+                    <span class="notification-subheading">
+                        Due within 7 days
+                    </span>
+                </div>
+                <div id="notificationList"></div>
             </div>
         `;
-    }).join("");
-}
+
+        actions.prepend(wrapper);
+
+        const bell = document.getElementById("notificationBell");
+        const panel = document.getElementById("notificationPanel");
+        const count = document.getElementById("notificationCount");
+        const list = document.getElementById("notificationList");
+
+        bell.addEventListener("click", function () {
+            const isOpen = panel.classList.toggle("show");
+            bell.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!wrapper.contains(event.target)) {
+                panel.classList.remove("show");
+                bell.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        const notifications = apps
+            .filter(app =>
+                app.deadline &&
+                app.status !== "Selected" &&
+                app.status !== "Rejected"
+            )
+            .map(app => ({
+                ...app,
+                days: getDaysRemaining(app.deadline)
+            }))
+            .filter(app => app.days !== null && app.days <= 7)
+            .sort((a, b) => a.days - b.days);
+
+        count.textContent = notifications.length;
+        count.style.display = notifications.length > 0 ? "flex" : "none";
+
+        if (notifications.length === 0) {
+            list.innerHTML = `
+                <div class="notification-empty">
+                    No upcoming deadlines. You're all caught up!
+                </div>
+            `;
+            return;
+        }
+
+        list.innerHTML = notifications.map(app => {
+            let message;
+            let deadlineClass = "";
+
+            if (app.days < 0) {
+                message = `Overdue by ${Math.abs(app.days)} day(s)`;
+                deadlineClass = "overdue";
+            } else if (app.days === 0) {
+                message = "Deadline is today!";
+            } else if (app.days === 1) {
+                message = "Deadline is tomorrow";
+            } else {
+                message = `Deadline in ${app.days} days`;
+            }
+
+            return `
+                <a class="notification-item"
+                   href="application-details.html?id=${encodeURIComponent(app.id)}">
+                    <div class="notification-company">
+                        ${escapeHTML(app.company)}
+                    </div>
+                    <div class="notification-role">
+                        ${escapeHTML(app.role)}
+                    </div>
+                    <div class="notification-deadline ${deadlineClass}">
+                        ${message}
+                    </div>
+                </a>
+            `;
+        }).join("");
+    }
+
+});
